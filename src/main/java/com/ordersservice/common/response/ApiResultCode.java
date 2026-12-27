@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 public enum ApiResultCode {
     SUCCESS("0000", "정상 처리되었습니다."),
     INVALID_REQUEST("0400", "잘못된 요청입니다."),
+    ORDER_NOT_FOUND("1405", "존재하지 않는 주문입니다."),
     PRODUCT_NOT_FOUND("1404", "존재하지 않는 상품 조합입니다."),
     OUT_OF_STOCK("1402", "재고가 부족합니다."),
     NOT_SALEABLE("1401", "판매 불가 상품입니다."),

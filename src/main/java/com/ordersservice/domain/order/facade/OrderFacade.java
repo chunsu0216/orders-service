@@ -3,8 +3,10 @@ package com.ordersservice.domain.order.facade;
 import com.ordersservice.client.product.dto.ProductHoldRequest;
 import com.ordersservice.common.exception.BusinessException;
 import com.ordersservice.domain.member.service.MemberService;
+import com.ordersservice.domain.order.cache.OrderCache;
 import com.ordersservice.domain.order.dto.OrderCreateRequest;
 import com.ordersservice.domain.order.dto.OrderCreateResponse;
+import com.ordersservice.domain.order.dto.OrderDetailResponse;
 import com.ordersservice.domain.order.service.OrderService;
 import com.ordersservice.domain.product.service.ProductService;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static com.ordersservice.common.response.ApiResultCode.INVALID_REQUEST;
+import static com.ordersservice.common.response.ApiResultCode.ORDER_NOT_FOUND;
 
 @Slf4j
 @Component
@@ -24,6 +27,15 @@ public class OrderFacade {
     private final MemberService memberService;
     private final ProductService productService;
     private final OrderService orderService;
+    private final OrderCache orderCache;
+
+    public OrderDetailResponse getOrder(Long memberId, String orderId) {
+        var order = orderCache.get(orderId, orderService::getOrder);
+        if (!memberId.equals(order.memberId())) {
+            throw new BusinessException(ORDER_NOT_FOUND, ORDER_NOT_FOUND.getMessage());
+        }
+        return order;
+    }
 
     public OrderCreateResponse createOrder(Long memberId, OrderCreateRequest request) {
         var member = memberService.getMember(memberId);

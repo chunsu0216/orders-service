@@ -84,6 +84,18 @@ class OrderControllerTest {
     }
 
     @Test
+    @DisplayName("주문 조회는 memberId 와 orderId 를 전달하며 memberId 헤더가 필수다")
+    void getOrder() throws Exception {
+        mockMvc.perform(get("/api/v1/order/order-1").header("memberId", 1))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.code").value("0000"));
+        verify(orderFacade).getOrder(1L, "order-1");
+
+        mockMvc.perform(get("/api/v1/order/order-1")).andExpect(status().isBadRequest());
+        verifyNoMoreInteractions(orderFacade);
+    }
+
+    @Test
     @DisplayName("Spring MVC 표준 오류의 상태 코드를 유지한다")
     void keepsMvcStatus() throws Exception {
         mockMvc.perform(get("/api/v1/order")).andExpect(status().isMethodNotAllowed());
